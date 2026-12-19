@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firebase GitHub Auth</title>
+  <style>
+    body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #24292e; color: white; border: none; border-radius: 5px; }
+    button:hover { background-color: #555; }
+    #user-info { margin-top: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <h2>Авторизация через GitHub!!!</h2>
+  <button id="login-btn">Войти через GitHub</button>
+  <p id="user-info"></p>
+  <button id="logout-btn" style="display: none; background-color: #d9383a;">Выйти</button> 
+
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-analytics.js";
+
+ // 2. Импортируем функции для работы с уведомлениями (FCM)
+  import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-messaging.js";
+
+    import { 
+    getAuth, 
+    onAuthStateChanged, 
+    signInWithPopup, 
+    GithubAuthProvider  ,  signOut 
+  } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyBxPdG50W4MM50znuNXeN2GZmKchn6cRn4",
+    authDomain: "college-6310c.firebaseapp.com",
+    databaseURL: "https://college-6310c-default-rtdb.firebaseio.com",
+    projectId: "college-6310c",
+    storageBucket: "college-6310c.firebasestorage.app",
+    messagingSenderId: "25474168630",
+    appId: "1:25474168630:web:968c7e83aeee3bb389a597",
+    measurementId: "G-Z50WP322MK"
+  };
+
+  // Initialize Firebase
+//  const analytics = getAnalytics(app);
+    // Инициализация Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    
+    const provider = new GithubAuthProvider();
+
+    const loginBtn = document.getElementById('login-btn');
+    const userInfo = document.getElementById('user-info');
+ const logoutBtn = document.getElementById('logout-btn'); // <-- Получаем кнопку выхода
+async function requestToken() {
+  const messaging = getMessaging(app);
+  try {
+    const fcmToken = await getToken(messaging, { 
+      vapidKey: 'BMvcP3td7AiOUzc55knU1i92R2EJbn-haXoJ4VQ6R_ZXhWmjd_VlG9x4VPKSWGCI_h2oSCmRk2Knr_PFl_m8Dvs' 
+    });
+    console.log("Ваш токен FCM:", fcmToken);
+  } catch (error) {
+    console.error("Ошибка:", error);
+  }
+}
+
+
+
+      // 4. Обработчик выхода
+  logoutBtn.addEventListener('click', () => {
+    signOut(auth) // <-- Вызываем выход из системы
+      .then(() => {
+
+//   
+        console.log("Успешный выход!");
+      })
+      .catch((error) => {
+        console.error("Ошибка при выходе:", error);
+      });
+  });
+  
+    loginBtn.addEventListener('click', () => {
+      // Открытие всплывающего окна для авторизации GitHub
+      signInWithPopup(auth, provider)
+        .then((result) => {
+          const user = result.user;
+          userInfo.textContent = `Успешно! Добро пожаловать, ${user.displayName || user.email}`;
+          console.log("Данные пользователя:", user);
+               //BMvcP3td7AiOUzc55knU1i92R2EJbn-haXoJ4VQ6R_ZXhWmjd_VlG9x4VPKSWGCI_h2oSCmRk2Knr_PFl_m8Dvs
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/firebase-messaging-sw.js', { type: 'module' })
+    .then((registration) => {
+      console.log('Service Worker успешно зарегистрирован:', registration.scope);
+          requestToken();
+ 
+    });
+}
+
+        })
+        .catch((error) => {
+          console.error("Ошибка авторизации:", error);
+          userInfo.textContent = `Ошибка: ${error.message}`;
+        });
+    });
+  </script>
+</body>
+</html>
