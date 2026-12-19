@@ -97,7 +97,7 @@ async function requestToken() {
                //BMvcP3td7AiOUzc55knU1i92R2EJbn-haXoJ4VQ6R_ZXhWmjd_VlG9x4VPKSWGCI_h2oSCmRk2Knr_PFl_m8Dvs
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/firebase-messaging-sw.js', { type: 'module' })
+  navigator.serviceWorker.register('firebase-messaging-sw.js', { type: 'module' })
     .then((registration) => {
       console.log('Service Worker успешно зарегистрирован:', registration.scope);
           requestToken();
